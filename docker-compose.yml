@@ -41,8 +41,51 @@ services:
     networks:
       - rent-a-car
 
+  billing-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: billing
+    ports:
+      - "5438:5432"
+    volumes:
+      - billing-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d billing"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - rent-a-car
+
+  billing:
+    build: ./billing
+    restart: unless-stopped
+    environment:
+      DJANGO_SECRET_KEY: ${BILLING_SECRET_KEY}
+      DB_HOST: billing-db
+      DB_PORT: 5432
+      DB_NAME: billing
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "8006:8000"
+    depends_on:
+      billing-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - rent-a-car
+
 volumes:
   vehicle-db-data:
+  billing-db-data:
 
 networks:
   rent-a-car:
