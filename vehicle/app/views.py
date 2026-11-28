@@ -84,4 +84,4 @@ class VehicleByPlate(APIView):
         vehicle = get_object_or_404(Vehicle, plate_number=plate_number)
         check_can_delete(vehicle)
         vehicle.delete()
-        return Response(status=240)
+        return Response(status=204)
