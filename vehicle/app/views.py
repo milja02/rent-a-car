@@ -8,7 +8,7 @@ from rest_framework.views import APIView
 from rest_framework.exceptions import APIException, ValidationError
 
 from app.models import Vehicle
-from app.serializers import StatusSerializer, VehicleSerializer, OdometarSerializer
+from app.serializers import StatusSerializer, VehicleSerializer, OdometarSerializer, AvailabilitySerializer
 
 class Conflict(APIException):
     status_code = 409
@@ -18,7 +18,12 @@ def check_can_delete(vehicle):
     if vehicle.status == Vehicle.Status.RENTED:
         raise Conflict("Rented vehicle can't be deleted.")
 
-    
+ALLOWED_TRANSITIONS = {
+    "available": {"rented", "in_service", "retired"},
+    "rented":{"available"},
+    "in_service":{"available","retired"},
+    "retired": set(),
+}    
 
 @extend_schema(exclude=True)
 @api_view(["GET"])
@@ -61,7 +66,10 @@ class VehicleStatus(APIView):
         vehicle = get_object_or_404(Vehicle, pk=pk)
         serializer = StatusSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        vehicle.status = serializer.validated_data["status"]
+        new_status = serializer.validated_data["status"]
+        if new_status not in ALLOWED_TRANSITIONS[vehicle.status]:
+            raise Conflict(f"Can't change status from {vehicle.status} to {new_status}.")
+        vehicle.status = new_status
         vehicle.save(update_fields=["status", "updated_at"])
         return Response(VehicleSerializer(vehicle).data)
 
@@ -85,3 +93,14 @@ class VehicleByPlate(APIView):
         check_can_delete(vehicle)
         vehicle.delete()
         return Response(status=204)
+
+class VehicleAvailability(APIView):
+    @extend_schema(responses=AvailabilitySerializer)
+    def get(self, request, pk):
+        vehicle = get_object_or_404(Vehicle, pk=pk)
+        return Response({
+            "id": vehicle.id,
+            "category": vehicle.category,
+            "status": vehicle.status,
+            "available": vehicle.status==Vehicle.Status.AVAILABLE,
+        })

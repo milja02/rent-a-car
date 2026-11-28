@@ -15,3 +15,9 @@ class StatusSerializer(serializers.Serializer):
 class OdometarSerializer(serializers.Serializer):
     odometar_km = serializers.IntegerField(min_value=0)
     fuel_level = serializers.DecimalField(max_digits=5, decimal_places=-1, min_value=Decimal("0"))
+
+class AvailabilitySerializer(serializers.Serializer):
+    id = serializers.IntegerField()
+    category = serializers.CharField()
+    status = serializers.CharField()
+    avialable = serializers.BooleanField()
