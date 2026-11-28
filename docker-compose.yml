@@ -1,0 +1,48 @@
+services:
+  vehicle-db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: vehicle
+    ports:
+      - "5434:5432"
+    volumes:
+      - vehicle-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d vehicle"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - rent-a-car
+
+  vehicle:
+    build: ./vehicle
+    restart: unless-stopped
+    environment:
+      DJANGO_SECRET_KEY: ${VEHICLE_SECRET_KEY}
+      DB_HOST: vehicle-db
+      DB_PORT: 5432
+      DB_NAME: vehicle
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "8002:8000"
+    depends_on:
+      vehicle-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - rent-a-car
+
+volumes:
+  vehicle-db-data:
+
+networks:
+  rent-a-car:
