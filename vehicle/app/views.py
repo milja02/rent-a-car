@@ -5,10 +5,20 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import generics
 from rest_framework.views import APIView
+from rest_framework.exceptions import APIException, ValidationError
 
 from app.models import Vehicle
-from app.serializers import StatusSerializer, VehicleSerializer
+from app.serializers import StatusSerializer, VehicleSerializer, OdometarSerializer
 
+class Conflict(APIException):
+    status_code = 409
+    default_detail = "Conflict"
+
+def check_can_delete(vehicle):
+    if vehicle.status == Vehicle.Status.RENTED:
+        raise Conflict("Rented vehicle can't be deleted.")
+
+    
 
 @extend_schema(exclude=True)
 @api_view(["GET"])
@@ -38,6 +48,12 @@ class VehicleListCreate(generics.ListCreateAPIView):
 class VehicleDetail(generics.RetrieveAPIView):
     queryset = Vehicle.objects.all()
     serializer_class = VehicleSerializer
+    http_method_names = ["get","put","delete"]
+
+    def perform_destroy(self, instance):
+        check_can_delete(instance)
+        instance.delete()
+        
 
 class VehicleStatus(APIView):
     @extend_schema(request=StatusSerializer, responses=Vehicle)
@@ -48,4 +64,24 @@ class VehicleStatus(APIView):
         vehicle.status = serializer.validated_data["status"]
         vehicle.save(update_fields=["status", "updated_at"])
         return Response(VehicleSerializer(vehicle).data)
-    
+
+class VehicleOdometer(APIView):
+    @extend_schema(request = OdometarSerializer, responses = VehicleSerializer)
+    def put(self, request, pk):
+        vehicle = get_object_or_404(Vehicle, pk=pk)
+        serializer = OdometarSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if serializer.validated_data["odometer_km"] < vehicle.odometer_km:
+            raise ValidationError({"odometer_km": "Odometer cannot decrease."})
+        vehicle.odometer_km = serializer.validated_data["odometer_km"]
+        vehicle.fuel_level = serializer.validated_data["fuel_level"]
+        vehicle.save(update_fields=["odometer_km", "fuel_level", "updated_at"])
+        return Response(VehicleSerializer(vehicle).data)
+
+class VehicleByPlate(APIView):
+    @extend_schema(responses={204: None})
+    def delete(self, request, plate_number):
+        vehicle = get_object_or_404(Vehicle, plate_number=plate_number)
+        check_can_delete(vehicle)
+        vehicle.delete()
+        return Response(status=240)

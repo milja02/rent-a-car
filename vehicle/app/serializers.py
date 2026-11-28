@@ -1,5 +1,6 @@
 from rest_framework import serializers
 from app.models import Vehicle
+from decimal import Decimal
 
 class VehicleSerializer(serializers.ModelSerializer):
     class Meta:
@@ -10,3 +11,7 @@ class VehicleSerializer(serializers.ModelSerializer):
 
 class StatusSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=Vehicle.Status.choices)
+
+class OdometarSerializer(serializers.Serializer):
+    odometar_km = serializers.IntegerField(min_value=0)
+    fuel_level = serializers.DecimalField(max_digits=5, decimal_places=-1, min_value=Decimal("0"))

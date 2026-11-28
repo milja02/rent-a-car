@@ -10,4 +10,6 @@ urlpatterns = [
     path("vehicles", views.VehicleListCreate.as_view()),
     path("vehicles/<int:pk>", views.VehicleDetail.as_view()),
     path("vehicles/<int:pk>/status",views.VehicleStatus.as_view()),
+    path("vehicles/<int:pk>/odometer", views.VehicleOdometer.as_view()),
+    path("vehicles/by-plate/<str:plate_number>", views.VehicleByPlate.as_view()),
 ]
