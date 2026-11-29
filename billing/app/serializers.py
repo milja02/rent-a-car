@@ -20,18 +20,18 @@ class InvoiceSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["total", "status", "paid_at", "created_at", "updated_at"]
 
-        def create(self,validated_data):
-            tariff = Tariff.objects.filter(category=validated_data["category"]).first()
-            if tariff is None:
-                raise serializers.ValidationError({"No tariff for this category."})
-            validated_data["total"] = (
+    def create(self, validated_data):
+        tariff = Tariff.objects.filter(category=validated_data["category"]).first()
+        if tariff is None:
+            raise serializers.ValidationError({"category": "No tariff for this category."})
+        validated_data["total"] = (
             validated_data["days"] * tariff.daily_price
             + validated_data.get("late_hours", 0) * tariff.late_fee_per_hour
             + validated_data.get("missing_fuel_liters", 0) * tariff.fuel_price_per_liter
             + validated_data.get("damage_amount", 0)
             + validated_data.get("extra_charges", 0)
-            )
-            return super().create(validated_data)
+        )
+        return super().create(validated_data)
 
 class QuoteRequestSerializer(serializers.Serializer):
     category = serializers.CharField(max_length=10)

@@ -12,7 +12,7 @@ from app.models import Invoice, Tariff
 from app.serializers import InvoiceSerializer, QuoteRequestSerializer, QuoteSerializer, TariffSerializer
 
 class Conflict(APIException):
-    status_code = 400
+    status_code = 409
     default_detail = "Conflict."
 
 @extend_schema(exclude=True)
@@ -54,7 +54,7 @@ class InvoiceDetail(generics.RetrieveDestroyAPIView):
 
     def perform_destroy(self, instance):
         if instance.status == Invoice.Status.PAID:
-            raise Conflict("A paid invoice cannot be delted.")
+            raise Conflict("A paid invoice cannot be deleted.")
         instance.delete()
 
 class InvoicePay(APIView):
