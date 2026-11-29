@@ -12,6 +12,15 @@ class OrderCreate(BaseModel):
 class OrderClose(BaseModel):
     cost: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
 
+class DescriptionUpdate(BaseModel):
+    description: str = Field(min_length=1)
+
+
+class DatesUpdate(BaseModel):
+    opened_on: date
+    due_on: date | None = None
+
+
 class OrderOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

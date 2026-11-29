@@ -1,16 +1,19 @@
 from fastapi import FastAPI, Depends, HTTPException, Query
 from datetime import date
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import MaintenanceOrder
 from app.schemas import(
+    DatesUpdate,
+    DescriptionUpdate,
     OrderClose,
     OrderCreate,
     OrderPage,
     OrderOut
 )
+from app.vehicle_client import set_vehicle_status
 
 app = FastAPI(title="Maintenance API", version="1.0.0")
 
@@ -58,6 +61,7 @@ def open_order(data: OrderCreate, db: Session = Depends(get_db)):
     )
     if open_exists:
         raise HTTPException(409, "Vehicle already has an open maintenance order")
+    set_vehicle_status(data.vehicle_id, "in_service")
     order = MaintenanceOrder(
         vehicle_id=data.vehicle_id,
         description=data.description,
@@ -75,9 +79,50 @@ def close_order(order_id: int, data: OrderClose, db: Session = Depends(get_db)):
     order = get_order(db, order_id)
     if order.status != "open":
         raise HTTPException(409, "Maintenance order is already closed")
+    set_vehicle_status(order.vehicle_id, "available")
     order.status = "closed"
     order.closed_on = date.today()
     order.cost = data.cost
     db.commit()
     db.refresh(order)
     return order
+
+
+@app.put("/maintenance-orders/{order_id}/description", response_model=OrderOut)
+def update_description(order_id: int, data: DescriptionUpdate, db: Session = Depends(get_db)):
+    order = get_order(db, order_id)
+    order.description = data.description
+    db.commit()
+    db.refresh(order)
+    return order
+
+
+@app.put("/maintenance-orders/{order_id}/dates", response_model=OrderOut)
+def update_dates(order_id: int, data: DatesUpdate, db: Session = Depends(get_db)):
+    if data.due_on and data.due_on < data.opened_on:
+        raise HTTPException(400, "due_on cannot be before opened_on")
+    order = get_order(db, order_id)
+    order.opened_on = data.opened_on
+    order.due_on = data.due_on
+    db.commit()
+    db.refresh(order)
+    return order
+
+
+@app.delete("/maintenance-orders/{order_id}", status_code=204)
+def delete_order(order_id: int, db: Session = Depends(get_db)):
+    order = get_order(db, order_id)
+    if order.status == "open":
+        raise HTTPException(409, "Close the order before deleting it")
+    db.delete(order)
+    db.commit()
+
+
+@app.delete("/vehicles/{vehicle_id}/maintenance-orders", status_code=204)
+def delete_closed_orders(vehicle_id: int, db: Session = Depends(get_db)):
+    db.execute(
+        delete(MaintenanceOrder).where(
+            MaintenanceOrder.vehicle_id == vehicle_id, MaintenanceOrder.status == "closed"
+        )
+    )
+    db.commit()

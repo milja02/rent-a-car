@@ -111,10 +111,13 @@ services:
       DB_NAME: maintenance
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      VEHICLE_URL: http://vehicle:8000
     ports:
       - "8005:8000"
     depends_on:
       maintenance-db:
+        condition: service_healthy
+      vehicle:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:8000/health"]
