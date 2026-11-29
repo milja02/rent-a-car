@@ -5,10 +5,15 @@ from django.shortcuts import get_object_or_404
 from drf_spectacular.utils import OpenApiParameter, extend_schema, extend_schema_view
 from rest_framework import generics
 from rest_framework.views import APIView
+from django.utils import timezone
+from rest_framework.exceptions import APIException
 
 from app.models import Invoice, Tariff
 from app.serializers import InvoiceSerializer, QuoteRequestSerializer, QuoteSerializer, TariffSerializer
 
+class Conflict(APIException):
+    status_code = 400
+    default_detail = "Conflict."
 
 @extend_schema(exclude=True)
 @api_view(["GET"])
@@ -18,6 +23,13 @@ def health(request):
 class TariffListCreate(generics.ListCreateAPIView):
     queryset = Tariff.objects.all()
     serializer_class = TariffSerializer
+
+class TariffDetail(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Tariff.objects.all()
+    serializer_class = TariffSerializer
+    lookup_field = "category"
+    http_method_names = ["get", "put", "delete"]
+
 
 @extend_schema_view(
     get=extend_schema(
@@ -36,9 +48,25 @@ class InvoiceListCreate(generics.ListCreateAPIView):
             queryset = queryset.filter(status = status)
         return queryset
 
-class InvoiceDetail(generics.RetrieveAPIView):
+class InvoiceDetail(generics.RetrieveDestroyAPIView):
     queryset = Invoice.objects.all()
     serializer_class = InvoiceSerializer
+
+    def perform_destroy(self, instance):
+        if instance.status == Invoice.Status.PAID:
+            raise Conflict("A paid invoice cannot be delted.")
+        instance.delete()
+
+class InvoicePay(APIView):
+    @extend_schema(request=None, responses=InvoiceSerializer)
+    def put(self, request, pk):
+        invoice = get_object_or_404(Invoice, pk=pk)
+        if invoice.status == Invoice.Status.PAID:
+            raise Conflict("Invoice is already paid.")
+        invoice.status = Invoice.Status.PAID
+        invoice.paid_at = timezone.now()
+        invoice.save(update_fields=["status", "paid_at", "updated_at"])
+        return Response(InvoiceSerializer(invoice).data)
 
 class QuoteCreate(APIView):
     @extend_schema(request=QuoteRequestSerializer, responses=QuoteSerializer)
