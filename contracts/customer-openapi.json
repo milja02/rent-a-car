@@ -1,0 +1,459 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Customer API",
+    "version": "1.0.0",
+    "description": "Register of customers. A customer may rent when the account is active and the driving licence has not expired. The eligibility operation also asks Vehicle service how many vehicles are available."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8001"
+    }
+  ],
+  "tags": [
+    {
+      "name": "customers"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Service and database are up",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database is not reachable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "openapi",
+        "summary": "This document",
+        "responses": {
+          "200": {
+            "description": "OpenAPI document",
+            "content": {
+              "application/json": {
+                "schema": { "type": "object" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customers": {
+      "get": {
+        "operationId": "listCustomers",
+        "tags": ["customers"],
+        "summary": "List customers",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "schema": { "$ref": "#/components/schemas/Status" }
+          },
+          {
+            "name": "role",
+            "in": "query",
+            "schema": { "$ref": "#/components/schemas/Role" }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "default": 1 }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page of customers",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/CustomerPage" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      },
+      "post": {
+        "operationId": "createCustomer",
+        "tags": ["customers"],
+        "summary": "Register a customer",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CustomerWrite" }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created. Status starts as active.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Customer" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/customers/{id}": {
+      "get": {
+        "operationId": "getCustomer",
+        "tags": ["customers"],
+        "summary": "Details of one customer",
+        "parameters": [
+          { "$ref": "#/components/parameters/CustomerId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Customer" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "operationId": "updateCustomer",
+        "tags": ["customers"],
+        "summary": "Replace customer data. Does not change status.",
+        "parameters": [
+          { "$ref": "#/components/parameters/CustomerId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CustomerWrite" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated customer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Customer" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteCustomer",
+        "tags": ["customers"],
+        "summary": "Remove a customer",
+        "parameters": [
+          { "$ref": "#/components/parameters/CustomerId" }
+        ],
+        "responses": {
+          "204": { "description": "Deleted" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/customers/{id}/eligibility": {
+      "get": {
+        "operationId": "customerEligibility",
+        "tags": ["customers"],
+        "summary": "Licence is valid, the customer is not blocked, and how many vehicles are free",
+        "parameters": [
+          { "$ref": "#/components/parameters/CustomerId" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Eligibility. available_vehicles comes from Vehicle service.",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Eligibility" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "503": {
+            "description": "Vehicle service is not reachable",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Error" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/customers/{id}/licence": {
+      "put": {
+        "operationId": "updateLicence",
+        "tags": ["customers"],
+        "summary": "Replace only the driving licence",
+        "parameters": [
+          { "$ref": "#/components/parameters/CustomerId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LicenceWrite" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated customer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Customer" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/customers/{id}/status": {
+      "post": {
+        "operationId": "setStatus",
+        "tags": ["customers"],
+        "summary": "Block or unblock a customer",
+        "parameters": [
+          { "$ref": "#/components/parameters/CustomerId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StatusWrite" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated customer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Customer" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "patch": {
+        "operationId": "patchStatus",
+        "tags": ["customers"],
+        "summary": "Block or unblock a customer",
+        "description": "Same operation as POST /customers/{id}/status.",
+        "parameters": [
+          { "$ref": "#/components/parameters/CustomerId" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/StatusWrite" }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated customer",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Customer" }
+              }
+            }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/customers/by-email/{email}": {
+      "delete": {
+        "operationId": "deleteCustomerByEmail",
+        "tags": ["customers"],
+        "summary": "Remove a customer by email",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string", "format": "email" }
+          }
+        ],
+        "responses": {
+          "204": { "description": "Deleted" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "CustomerId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "The request is not valid",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Customer does not exist",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Email or licence number is already used",
+        "content": {
+          "application/json": {
+            "schema": { "$ref": "#/components/schemas/Error" }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Role": {
+        "type": "string",
+        "enum": ["customer", "employee"]
+      },
+      "Status": {
+        "type": "string",
+        "enum": ["active", "blocked"]
+      },
+      "Error": {
+        "type": "object",
+        "required": ["detail"],
+        "properties": {
+          "detail": { "type": "string" }
+        }
+      },
+      "CustomerWrite": {
+        "type": "object",
+        "required": ["name", "email", "phone", "licence_number", "licence_expires_on", "role"],
+        "properties": {
+          "name": { "type": "string", "maxLength": 100, "example": "Ana Anic" },
+          "email": { "type": "string", "maxLength": 200, "example": "ana@example.com" },
+          "phone": { "type": "string", "maxLength": 30, "example": "+38160111222" },
+          "licence_number": { "type": "string", "maxLength": 30, "example": "BG123456" },
+          "licence_expires_on": { "type": "string", "format": "date", "example": "2028-05-01" },
+          "role": { "$ref": "#/components/schemas/Role" }
+        }
+      },
+      "LicenceWrite": {
+        "type": "object",
+        "required": ["licence_number", "licence_expires_on"],
+        "properties": {
+          "licence_number": { "type": "string", "maxLength": 30 },
+          "licence_expires_on": { "type": "string", "format": "date" }
+        }
+      },
+      "StatusWrite": {
+        "type": "object",
+        "required": ["status"],
+        "properties": {
+          "status": { "$ref": "#/components/schemas/Status" }
+        }
+      },
+      "Customer": {
+        "type": "object",
+        "required": [
+          "id", "name", "email", "phone", "licence_number", "licence_expires_on",
+          "role", "status", "created_at", "updated_at"
+        ],
+        "properties": {
+          "id": { "type": "integer" },
+          "name": { "type": "string" },
+          "email": { "type": "string" },
+          "phone": { "type": "string" },
+          "licence_number": { "type": "string" },
+          "licence_expires_on": { "type": "string", "format": "date" },
+          "role": { "$ref": "#/components/schemas/Role" },
+          "status": { "$ref": "#/components/schemas/Status" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "CustomerPage": {
+        "type": "object",
+        "required": ["count", "page", "page_size", "results"],
+        "properties": {
+          "count": { "type": "integer" },
+          "page": { "type": "integer" },
+          "page_size": { "type": "integer" },
+          "results": {
+            "type": "array",
+            "items": { "$ref": "#/components/schemas/Customer" }
+          }
+        }
+      },
+      "Eligibility": {
+        "type": "object",
+        "required": ["id", "eligible", "status", "licence_expires_on", "reason", "available_vehicles"],
+        "properties": {
+          "id": { "type": "integer" },
+          "eligible": { "type": "boolean" },
+          "status": { "$ref": "#/components/schemas/Status" },
+          "licence_expires_on": { "type": "string", "format": "date" },
+          "reason": { "type": "string" },
+          "available_vehicles": { "type": "integer" }
+        }
+      }
+    }
+  }
+}
