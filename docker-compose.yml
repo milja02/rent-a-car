@@ -1,4 +1,46 @@
 services:
+  customer-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: customer
+    ports:
+      - "5433:5432"
+    volumes:
+      - customer-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d customer"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - rent-a-car
+
+  customer:
+    build: ./customer
+    restart: unless-stopped
+    environment:
+      DB_HOST: customer-db
+      DB_PORT: 5432
+      DB_NAME: customer
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      VEHICLE_URL: http://vehicle:8000
+    ports:
+      - "8001:8000"
+    depends_on:
+      customer-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - rent-a-car
+
   vehicle-db:
     image: postgres:17-alpine
     restart: unless-stopped
@@ -128,6 +170,7 @@ services:
       - rent-a-car
 
 volumes:
+  customer-db-data:
   vehicle-db-data:
   billing-db-data:
   maintenance-db-data:
