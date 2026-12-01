@@ -256,6 +256,40 @@ services:
     networks:
       - rent-a-car
 
+  frontend-api:
+    build: ./frontend-api
+    restart: unless-stopped
+    environment:
+      DJANGO_SECRET_KEY: ${FRONTEND_SECRET_KEY}
+      CUSTOMER_URL: http://customer:8000
+      VEHICLE_URL: http://vehicle:8000
+      RESERVATION_URL: http://reservation:8000
+      RENTAL_URL: http://rental:8000
+      MAINTENANCE_URL: http://maintenance:8000
+      BILLING_URL: http://billing:8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      customer:
+        condition: service_healthy
+      vehicle:
+        condition: service_healthy
+      reservation:
+        condition: service_healthy
+      rental:
+        condition: service_healthy
+      maintenance:
+        condition: service_healthy
+      billing:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    networks:
+      - rent-a-car
+
 volumes:
   customer-db-data:
   reservation-db-data:
