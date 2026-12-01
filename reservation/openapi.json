@@ -1,0 +1,330 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Reservation API",
+    "version": "1.0.0",
+    "description": "Bookings for a customer and a vehicle. Creating or changing dates asks Billing service for the price. A vehicle cannot be booked twice for overlapping days."
+  },
+  "servers": [{ "url": "http://localhost:8003" }],
+  "tags": [{ "name": "reservations" }],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Service and database are up",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["status"],
+                  "properties": { "status": { "type": "string", "example": "ok" } }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "openapi",
+        "summary": "This document",
+        "responses": { "200": { "description": "OpenAPI document" } }
+      }
+    },
+    "/reservations": {
+      "get": {
+        "operationId": "listReservations",
+        "tags": ["reservations"],
+        "summary": "List reservations",
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "$ref": "#/components/schemas/Status" } },
+          { "name": "customer_id", "in": "query", "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "page_size", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page of reservations",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReservationPage" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      },
+      "post": {
+        "operationId": "createReservation",
+        "tags": ["reservations"],
+        "summary": "Create a reservation and ask Billing for the price",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReservationWrite" } } }
+        },
+        "responses": {
+          "201": {
+            "description": "Created with status created",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Reservation" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "503": { "$ref": "#/components/responses/BillingDown" }
+        }
+      }
+    },
+    "/reservations/{id}": {
+      "get": {
+        "operationId": "getReservation",
+        "tags": ["reservations"],
+        "summary": "Details of one reservation",
+        "parameters": [{ "$ref": "#/components/parameters/ReservationId" }],
+        "responses": {
+          "200": {
+            "description": "Reservation",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Reservation" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      },
+      "put": {
+        "operationId": "updateReservation",
+        "tags": ["reservations"],
+        "summary": "Change dates or category and ask Billing for a new price",
+        "parameters": [{ "$ref": "#/components/parameters/ReservationId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/TripWrite" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated reservation",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Reservation" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" },
+          "503": { "$ref": "#/components/responses/BillingDown" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteReservation",
+        "tags": ["reservations"],
+        "summary": "Remove a cancelled reservation",
+        "parameters": [{ "$ref": "#/components/parameters/ReservationId" }],
+        "responses": {
+          "204": { "description": "Deleted" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    },
+    "/reservations/{id}/branch": {
+      "put": {
+        "operationId": "updateBranch",
+        "tags": ["reservations"],
+        "summary": "Change only the pickup branch",
+        "parameters": [{ "$ref": "#/components/parameters/ReservationId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/BranchWrite" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated reservation",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Reservation" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/reservations/{id}/confirm": {
+      "post": {
+        "operationId": "confirmReservation",
+        "tags": ["reservations"],
+        "summary": "Confirm a created reservation",
+        "parameters": [{ "$ref": "#/components/parameters/ReservationId" }],
+        "responses": {
+          "200": {
+            "description": "Status is confirmed",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Reservation" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/reservations/{id}/cancel": {
+      "post": {
+        "operationId": "cancelReservation",
+        "tags": ["reservations"],
+        "summary": "Cancel a created or confirmed reservation",
+        "parameters": [{ "$ref": "#/components/parameters/ReservationId" }],
+        "responses": {
+          "200": {
+            "description": "Status is cancelled",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Reservation" } } }
+          },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/reservations/{id}/status": {
+      "patch": {
+        "operationId": "patchStatus",
+        "tags": ["reservations"],
+        "summary": "Change status along the allowed path",
+        "parameters": [{ "$ref": "#/components/parameters/ReservationId" }],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/StatusWrite" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated reservation",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Reservation" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" },
+          "409": { "$ref": "#/components/responses/Conflict" }
+        }
+      }
+    },
+    "/customers/{customerId}/reservations": {
+      "get": {
+        "operationId": "reservationsOfCustomer",
+        "tags": ["reservations"],
+        "summary": "Bookings of one customer",
+        "parameters": [
+          { "name": "customerId", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 1 } },
+          { "name": "page_size", "in": "query", "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Page of reservations",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReservationPage" } } }
+          },
+          "400": { "$ref": "#/components/responses/BadRequest" }
+        }
+      },
+      "delete": {
+        "operationId": "deleteCancelledForCustomer",
+        "tags": ["reservations"],
+        "summary": "Remove cancelled bookings of one customer",
+        "parameters": [
+          { "name": "customerId", "in": "path", "required": true, "schema": { "type": "integer", "minimum": 1 } }
+        ],
+        "responses": {
+          "204": { "description": "Deleted" },
+          "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/NotFound" }
+        }
+      }
+    }
+  },
+  "components": {
+    "parameters": {
+      "ReservationId": {
+        "name": "id",
+        "in": "path",
+        "required": true,
+        "schema": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "The request is not valid",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "NotFound": {
+        "description": "Reservation does not exist",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "Conflict": {
+        "description": "The booking overlaps another one, or the status change is not allowed",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "BillingDown": {
+        "description": "Billing service is not reachable",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      }
+    },
+    "schemas": {
+      "Status": {
+        "type": "string",
+        "enum": ["created", "confirmed", "active", "completed", "cancelled"]
+      },
+      "Error": {
+        "type": "object",
+        "required": ["detail"],
+        "properties": { "detail": { "type": "string" } }
+      },
+      "ReservationWrite": {
+        "type": "object",
+        "required": ["customer_id", "vehicle_id", "category", "pickup_on", "return_on", "pickup_branch"],
+        "properties": {
+          "customer_id": { "type": "integer", "minimum": 1 },
+          "vehicle_id": { "type": "integer", "minimum": 1 },
+          "category": { "type": "string", "example": "economy" },
+          "pickup_on": { "type": "string", "format": "date", "example": "2026-12-01" },
+          "return_on": { "type": "string", "format": "date", "example": "2026-12-05" },
+          "pickup_branch": { "type": "string", "example": "Belgrade" }
+        }
+      },
+      "TripWrite": {
+        "type": "object",
+        "required": ["category", "pickup_on", "return_on"],
+        "properties": {
+          "category": { "type": "string" },
+          "pickup_on": { "type": "string", "format": "date" },
+          "return_on": { "type": "string", "format": "date" }
+        }
+      },
+      "BranchWrite": {
+        "type": "object",
+        "required": ["pickup_branch"],
+        "properties": { "pickup_branch": { "type": "string" } }
+      },
+      "StatusWrite": {
+        "type": "object",
+        "required": ["status"],
+        "properties": { "status": { "$ref": "#/components/schemas/Status" } }
+      },
+      "Reservation": {
+        "type": "object",
+        "required": [
+          "id", "customer_id", "vehicle_id", "category", "pickup_on", "return_on",
+          "pickup_branch", "quoted_price", "status", "created_at", "updated_at"
+        ],
+        "properties": {
+          "id": { "type": "integer" },
+          "customer_id": { "type": "integer" },
+          "vehicle_id": { "type": "integer" },
+          "category": { "type": "string" },
+          "pickup_on": { "type": "string", "format": "date" },
+          "return_on": { "type": "string", "format": "date" },
+          "pickup_branch": { "type": "string" },
+          "quoted_price": { "type": "number" },
+          "status": { "$ref": "#/components/schemas/Status" },
+          "created_at": { "type": "string", "format": "date-time" },
+          "updated_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "ReservationPage": {
+        "type": "object",
+        "required": ["count", "page", "page_size", "results"],
+        "properties": {
+          "count": { "type": "integer" },
+          "page": { "type": "integer" },
+          "page_size": { "type": "integer" },
+          "results": { "type": "array", "items": { "$ref": "#/components/schemas/Reservation" } }
+        }
+      }
+    }
+  }
+}
