@@ -13,6 +13,7 @@ from app.schemas import(
     OrderPage,
     OrderOut
 )
+from app.rental_client import has_active_rental
 from app.vehicle_client import set_vehicle_status
 
 app = FastAPI(title="Maintenance API", version="1.0.0")
@@ -61,6 +62,8 @@ def open_order(data: OrderCreate, db: Session = Depends(get_db)):
     )
     if open_exists:
         raise HTTPException(409, "Vehicle already has an open maintenance order")
+    if has_active_rental(data.vehicle_id):
+        raise HTTPException(409, "Vehicle is currently rented")
     set_vehicle_status(data.vehicle_id, "in_service")
     order = MaintenanceOrder(
         vehicle_id=data.vehicle_id,
