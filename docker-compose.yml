@@ -70,6 +70,8 @@ services:
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       BILLING_URL: http://billing:8000
+      CUSTOMER_URL: http://customer:8000
+      VEHICLE_URL: http://vehicle:8000
     ports:
       - "8003:8000"
     depends_on:
@@ -112,6 +114,8 @@ services:
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       BILLING_URL: http://billing:8000
+      RESERVATION_URL: http://reservation:8000
+      VEHICLE_URL: http://vehicle:8000
     ports:
       - "8004:8000"
     depends_on:

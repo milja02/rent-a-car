@@ -6,6 +6,8 @@ from pathlib import Path
 
 import db
 from billing_client import quote
+from customer_client import eligibility
+from vehicle_client import availability
 
 STATUSES = ("created", "confirmed", "active", "completed", "cancelled")
 NEXT_STATUS = {
@@ -117,6 +119,30 @@ def price_for(category, pickup_on, return_on):
     return total, None
 
 
+def check_customer(customer_id):
+    customer = eligibility(customer_id)
+    if customer is None:
+        return error(503, "Customer service is not reachable.")
+    if customer == "missing":
+        return error(404, "Customer not found.")
+    if not customer["eligible"]:
+        return error(409, f"Customer cannot rent: {customer['reason']}")
+    return None
+
+
+def check_vehicle(vehicle_id, category):
+    vehicle = availability(vehicle_id)
+    if vehicle is None:
+        return error(503, "Vehicle service is not reachable.")
+    if vehicle == "missing":
+        return error(404, "Vehicle not found.")
+    if vehicle["category"] != category:
+        return error(400, "Vehicle is not in the requested category.")
+    if vehicle["status"] == "retired":
+        return error(409, "Vehicle is retired.")
+    return None
+
+
 def load(raw_id):
     reservation_id = parsed_id(raw_id)
     if reservation_id is None:
@@ -198,6 +224,9 @@ def create_reservation():
     trip, message = trip_from(data)
     if message:
         return error(400, message)
+    err = check_customer(trip["customer_id"]) or check_vehicle(trip["vehicle_id"], trip["category"])
+    if err:
+        return err
     taken, err = call_db(
         db.is_taken, trip["vehicle_id"], trip["pickup_on"], trip["return_on"]
     )
@@ -233,6 +262,9 @@ def update_reservation(raw_id):
     trip, message = trip_from(data)
     if message:
         return error(400, message)
+    err = check_vehicle(trip["vehicle_id"], trip["category"])
+    if err:
+        return err
     taken, err = call_db(
         db.is_taken, trip["vehicle_id"], trip["pickup_on"], trip["return_on"], current["id"]
     )

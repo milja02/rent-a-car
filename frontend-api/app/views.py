@@ -36,7 +36,7 @@ def forward(service, request):
         )
     except httpx.RequestError:
         return JsonResponse({"detail": f"{service} service is unavailable"}, status=503)
-    if upstream.status_code >= 500:
+    if upstream.status_code >= 500 and upstream.status_code not in (502, 503):
         return JsonResponse({"detail": f"{service} service returned an error"}, status=502)
     return HttpResponse(
         upstream.content,

@@ -3,7 +3,7 @@
   "info": {
     "title": "Reservation API",
     "version": "1.0.0",
-    "description": "Bookings for a customer and a vehicle. Creating or changing dates asks Billing service for the price. A vehicle cannot be booked twice for overlapping days."
+    "description": "Bookings for a customer and a vehicle. Creating a reservation asks Customer service whether the customer may rent and Vehicle service whether the vehicle exists in the requested category. Creating or changing dates asks Billing service for the price. A vehicle cannot be booked twice for overlapping days."
   },
   "servers": [{ "url": "http://localhost:8003" }],
   "tags": [{ "name": "reservations" }],
@@ -57,7 +57,7 @@
       "post": {
         "operationId": "createReservation",
         "tags": ["reservations"],
-        "summary": "Create a reservation and ask Billing for the price",
+        "summary": "Create a reservation after checking the customer with Customer service, the vehicle with Vehicle service and the price with Billing",
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ReservationWrite" } } }
@@ -68,8 +68,9 @@
             "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Reservation" } } }
           },
           "400": { "$ref": "#/components/responses/BadRequest" },
+          "404": { "$ref": "#/components/responses/CustomerOrVehicleNotFound" },
           "409": { "$ref": "#/components/responses/Conflict" },
-          "503": { "$ref": "#/components/responses/BillingDown" }
+          "503": { "$ref": "#/components/responses/ServiceDown" }
         }
       }
     },
@@ -246,7 +247,15 @@
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
       },
       "Conflict": {
-        "description": "The booking overlaps another one, or the status change is not allowed",
+        "description": "The booking overlaps another one, the customer cannot rent, the vehicle is retired, or the status change is not allowed",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "CustomerOrVehicleNotFound": {
+        "description": "Customer or vehicle does not exist",
+        "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
+      },
+      "ServiceDown": {
+        "description": "Customer, Vehicle or Billing service is not reachable",
         "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Error" } } }
       },
       "BillingDown": {
