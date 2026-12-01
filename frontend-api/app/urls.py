@@ -1,7 +1,7 @@
 from django.urls import path
 from drf_spectacular.views import SpectacularJSONAPIView, SpectacularSwaggerView
 
-from app.views import Proxy, health
+from app.views import Proxy, dashboard, health
 
 NESTED_ROUTES = [
     ("vehicles/<str:vehicle_id>/rentals", "rental"),
@@ -22,6 +22,7 @@ PREFIXES = [
 
 urlpatterns = [
     path("health", health),
+    path("api/dashboard", dashboard),
     path("openapi.json", SpectacularJSONAPIView.as_view(), name="openapi"),
     path("docs", SpectacularSwaggerView.as_view(url_name="openapi")),
 ]

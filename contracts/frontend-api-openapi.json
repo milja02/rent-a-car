@@ -5,6 +5,26 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/api/dashboard": {
+      "get": {
+        "operationId": "api_dashboard_retrieve",
+        "tags": [
+          "api"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/customers": {
       "get": {
         "operationId": "get_customers",
@@ -3501,5 +3521,50 @@
       }
     }
   },
-  "components": {}
+  "components": {
+    "schemas": {
+      "Dashboard": {
+        "type": "object",
+        "properties": {
+          "vehicles": {
+            "$ref": "#/components/schemas/VehicleCounts"
+          },
+          "active_rentals": {
+            "type": "integer"
+          },
+          "open_maintenance_orders": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "active_rentals",
+          "open_maintenance_orders",
+          "vehicles"
+        ]
+      },
+      "VehicleCounts": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "integer"
+          },
+          "rented": {
+            "type": "integer"
+          },
+          "in_service": {
+            "type": "integer"
+          },
+          "retired": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "available",
+          "in_service",
+          "rented",
+          "retired"
+        ]
+      }
+    }
+  }
 }
