@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 from app.billing_client import create_invoice
 from app.database import Base, engine, get_db
 from app.models import Rental
+from app.reservation_client import get_reservation, set_reservation_status
+from app.vehicle_client import set_vehicle_status, update_odometer
 from app.schemas import DamageUpdate, PickupUpdate, RentalCreate, RentalOut, RentalPage, RentalReturn
 
 
@@ -81,6 +83,17 @@ def start_rental(data: RentalCreate, db: Session = Depends(get_db)):
     )
     if active:
         raise HTTPException(409, "Vehicle already has an active rental")
+    reservation = get_reservation(data.reservation_id)
+    if (
+        reservation["customer_id"] != data.customer_id
+        or reservation["vehicle_id"] != data.vehicle_id
+        or reservation["category"] != data.category
+    ):
+        raise HTTPException(400, "Rental does not match the reservation")
+    if reservation["status"] != "confirmed":
+        raise HTTPException(409, "Only a confirmed reservation can be picked up")
+    set_vehicle_status(data.vehicle_id, "rented")
+    set_reservation_status(data.reservation_id, "active")
     rental = Rental(
         reservation_id=data.reservation_id,
         customer_id=data.customer_id,
@@ -130,9 +143,12 @@ def return_rental(rental_id: int, data: RentalReturn, db: Session = Depends(get_
         raise HTTPException(409, "Rental is already returned")
     if data.odometer_in < rental.odometer_out:
         raise HTTPException(400, "Odometer cannot decrease")
+    update_odometer(rental.vehicle_id, data.odometer_in, data.fuel_in)
     invoice_id = create_invoice(
         rental, data.late_hours, data.missing_fuel_liters, data.damage_amount
     )
+    set_vehicle_status(rental.vehicle_id, "available")
+    set_reservation_status(rental.reservation_id, "completed")
     rental.status = "returned"
     rental.odometer_in = data.odometer_in
     rental.fuel_in = data.fuel_in
