@@ -15,9 +15,11 @@ class Invoice(models.Model):
     class Status(models.TextChoices):
         ISSUED = "issued"
         PAID = "paid"
+        CANCELLED = "cancelled"
 
     rental_id = models.PositiveBigIntegerField(unique=True)
     reservation_id = models.PositiveBigIntegerField(db_index=True)
+    customer_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
     category = models.CharField(max_length=10)
     days = models.PositiveIntegerField()
     late_hours = models.PositiveIntegerField(default = 0)

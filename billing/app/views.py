@@ -48,6 +48,12 @@ class InvoiceListCreate(generics.ListCreateAPIView):
             queryset = queryset.filter(status = status)
         return queryset
 
+    def create(self, request, *args, **kwargs):
+        existing = Invoice.objects.filter(rental_id=request.data.get("rental_id")).first()
+        if existing:
+            return Response(InvoiceSerializer(existing).data)
+        return super().create(request, *args, **kwargs)
+
 class InvoiceDetail(generics.RetrieveDestroyAPIView):
     queryset = Invoice.objects.all()
     serializer_class = InvoiceSerializer
@@ -61,12 +67,28 @@ class InvoicePay(APIView):
     @extend_schema(request=None, responses=InvoiceSerializer)
     def put(self, request, pk):
         invoice = get_object_or_404(Invoice, pk=pk)
-        if invoice.status == Invoice.Status.PAID:
-            raise Conflict("Invoice is already paid.")
+        if invoice.status != Invoice.Status.ISSUED:
+            raise Conflict(f"Invoice is already {invoice.status}.")
         invoice.status = Invoice.Status.PAID
         invoice.paid_at = timezone.now()
         invoice.save(update_fields=["status", "paid_at", "updated_at"])
         return Response(InvoiceSerializer(invoice).data)
+
+class InvoiceCancel(APIView):
+    @extend_schema(request=None, responses=InvoiceSerializer)
+    def post(self, request, pk):
+        invoice = get_object_or_404(Invoice, pk=pk)
+        if invoice.status != Invoice.Status.ISSUED:
+            raise Conflict("Only an issued invoice can be cancelled.")
+        invoice.status = Invoice.Status.CANCELLED
+        invoice.save(update_fields=["status", "updated_at"])
+        return Response(InvoiceSerializer(invoice).data)
+
+class CustomerInvoices(generics.ListAPIView):
+    serializer_class = InvoiceSerializer
+
+    def get_queryset(self):
+        return Invoice.objects.filter(customer_id=self.kwargs["customer_id"])
 
 class QuoteCreate(APIView):
     @extend_schema(request=QuoteRequestSerializer, responses=QuoteSerializer)

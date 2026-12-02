@@ -5,6 +5,54 @@
     "version": "1.0.0"
   },
   "paths": {
+    "/customers/{customer_id}/invoices": {
+      "get": {
+        "operationId": "customers_invoices_list",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "A page number within the paginated result set.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "page_size",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "tags": [
+          "customers"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedInvoiceList"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/invoices": {
       "get": {
         "operationId": "invoices_list",
@@ -137,6 +185,36 @@
         "responses": {
           "204": {
             "description": "No response body"
+          }
+        }
+      }
+    },
+    "/invoices/{id}/cancel": {
+      "post": {
+        "operationId": "invoices_cancel_create",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "schema": {
+              "type": "integer"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "invoices"
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invoice"
+                }
+              }
+            },
+            "description": ""
           }
         }
       }
@@ -410,6 +488,13 @@
             "minimum": 0,
             "format": "int64"
           },
+          "customer_id": {
+            "type": "integer",
+            "maximum": 9223372036854775807,
+            "minimum": 0,
+            "format": "int64",
+            "nullable": true
+          },
           "category": {
             "type": "string",
             "maxLength": 10
@@ -610,10 +695,11 @@
       "StatusEnum": {
         "enum": [
           "issued",
-          "paid"
+          "paid",
+          "cancelled"
         ],
         "type": "string",
-        "description": "* `issued` - Issued\n* `paid` - Paid"
+        "description": "* `issued` - Issued\n* `paid` - Paid\n* `cancelled` - Cancelled"
       },
       "Tariff": {
         "type": "object",

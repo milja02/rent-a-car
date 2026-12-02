@@ -14,7 +14,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
     class Meta:
         model = Invoice
         fields = [
-            "id", "rental_id", "reservation_id", "category", "days", "late_hours",
+            "id", "rental_id", "reservation_id", "customer_id", "category", "days", "late_hours",
             "missing_fuel_liters", "damage_amount", "extra_charges", "total",
             "status", "paid_at", "created_at", "updated_at",
         ]

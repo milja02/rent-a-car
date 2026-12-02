@@ -12,5 +12,7 @@ urlpatterns = [
     path("invoices", views.InvoiceListCreate.as_view()),
     path("invoices/<int:pk>", views.InvoiceDetail.as_view()),
     path("invoices/<int:pk>/pay", views.InvoicePay.as_view()),
+    path("invoices/<int:pk>/cancel", views.InvoiceCancel.as_view()),
+    path("customers/<int:customer_id>/invoices", views.CustomerInvoices.as_view()),
     path("quotes", views.QuoteCreate.as_view()),
 ]
