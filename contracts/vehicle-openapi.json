@@ -385,6 +385,16 @@
         "type": "string",
         "description": "* `economy` - Economy\n* `compact` - Compact\n* `suv` - Suv\n* `van` - Van"
       },
+      "FuelTypeEnum": {
+        "enum": [
+          "petrol",
+          "diesel",
+          "hybrid",
+          "electric"
+        ],
+        "type": "string",
+        "description": "* `petrol` - Petrol\n* `diesel` - Diesel\n* `hybrid` - Hybrid\n* `electric` - Electric"
+      },
       "Odometer": {
         "type": "object",
         "properties": {
@@ -401,7 +411,6 @@
           }
         },
         "required": [
-          "fuel_level",
           "odometer_km"
         ]
       },
@@ -468,6 +477,10 @@
             "type": "string",
             "maxLength": 15
           },
+          "vin": {
+            "type": "string",
+            "maxLength": 17
+          },
           "make": {
             "type": "string",
             "maxLength": 50
@@ -483,6 +496,13 @@
           },
           "category": {
             "$ref": "#/components/schemas/CategoryEnum"
+          },
+          "fuel_type": {
+            "$ref": "#/components/schemas/FuelTypeEnum"
+          },
+          "branch": {
+            "type": "string",
+            "maxLength": 50
           },
           "status": {
             "allOf": [
@@ -517,14 +537,17 @@
           }
         },
         "required": [
+          "branch",
           "category",
           "created_at",
+          "fuel_type",
           "id",
           "make",
           "model",
           "plate_number",
           "status",
           "updated_at",
+          "vin",
           "year"
         ]
       }

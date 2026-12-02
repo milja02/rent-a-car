@@ -93,7 +93,7 @@ class VehicleOdometer(APIView):
         if serializer.validated_data["odometer_km"] < vehicle.odometer_km:
             raise ValidationError({"odometer_km": "Odometer cannot decrease."})
         vehicle.odometer_km = serializer.validated_data["odometer_km"]
-        vehicle.fuel_level = serializer.validated_data["fuel_level"]
+        vehicle.fuel_level = serializer.validated_data.get("fuel_level", vehicle.fuel_level)
         vehicle.save(update_fields=["odometer_km", "fuel_level", "updated_at"])
         return Response(VehicleSerializer(vehicle).data)
 
