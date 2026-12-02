@@ -17,3 +17,14 @@ def set_vehicle_status(vehicle_id: int, status: str) -> None:
         raise HTTPException(409, response.json()["detail"])
     if response.status_code != 200:
         raise HTTPException(502, "Vehicle service returned an error")
+
+
+def update_odometer(vehicle_id: int, odometer_km: int) -> None:
+    try:
+        response = client.put(f"/vehicles/{vehicle_id}/odometer", json={"odometer_km": odometer_km})
+    except httpx.RequestError:
+        raise HTTPException(503, "Vehicle service is unavailable")
+    if response.status_code == 400:
+        raise HTTPException(400, response.json())
+    if response.status_code != 200:
+        raise HTTPException(502, "Vehicle service returned an error")

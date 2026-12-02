@@ -164,6 +164,53 @@
           }
         }
       },
+      "put": {
+        "summary": "Update Order",
+        "operationId": "update_order_maintenance_orders__order_id__put",
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
       "delete": {
         "summary": "Delete Order",
         "operationId": "delete_order_maintenance_orders__order_id__delete",
@@ -195,38 +242,51 @@
         }
       }
     },
-    "/maintenance-orders/{order_id}/close": {
-      "post": {
-        "summary": "Close Order",
-        "operationId": "close_order_maintenance_orders__order_id__close_post",
+    "/vehicles/{vehicle_id}/maintenance-orders": {
+      "get": {
+        "summary": "Vehicle Orders",
+        "operationId": "vehicle_orders_vehicles__vehicle_id__maintenance_orders_get",
         "parameters": [
           {
-            "name": "order_id",
+            "name": "vehicle_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Order Id"
+              "title": "Vehicle Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 1,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Page Size"
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/OrderClose"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OrderOut"
+                  "$ref": "#/components/schemas/OrderPage"
                 }
               }
             }
@@ -242,43 +302,24 @@
             }
           }
         }
-      }
-    },
-    "/maintenance-orders/{order_id}/description": {
-      "put": {
-        "summary": "Update Description",
-        "operationId": "update_description_maintenance_orders__order_id__description_put",
+      },
+      "delete": {
+        "summary": "Delete Finished Orders",
+        "operationId": "delete_finished_orders_vehicles__vehicle_id__maintenance_orders_delete",
         "parameters": [
           {
-            "name": "order_id",
+            "name": "vehicle_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Order Id"
+              "title": "Vehicle Id"
             }
           }
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DescriptionUpdate"
-              }
-            }
-          }
-        },
         "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OrderOut"
-                }
-              }
-            }
+          "204": {
+            "description": "Successful Response"
           },
           "422": {
             "description": "Validation Error",
@@ -342,24 +383,80 @@
         }
       }
     },
-    "/vehicles/{vehicle_id}/maintenance-orders": {
-      "delete": {
-        "summary": "Delete Closed Orders",
-        "operationId": "delete_closed_orders_vehicles__vehicle_id__maintenance_orders_delete",
+    "/maintenance-orders/{order_id}/cancel": {
+      "post": {
+        "summary": "Cancel Order",
+        "operationId": "cancel_order_maintenance_orders__order_id__cancel_post",
         "parameters": [
           {
-            "name": "vehicle_id",
+            "name": "order_id",
             "in": "path",
             "required": true,
             "schema": {
               "type": "integer",
-              "title": "Vehicle Id"
+              "title": "Order Id"
             }
           }
         ],
         "responses": {
-          "204": {
-            "description": "Successful Response"
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/maintenance-orders/{order_id}/complete": {
+      "post": {
+        "summary": "Complete Order",
+        "operationId": "complete_order_maintenance_orders__order_id__complete_post",
+        "parameters": [
+          {
+            "name": "order_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Order Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderComplete"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderOut"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -403,20 +500,6 @@
         ],
         "title": "DatesUpdate"
       },
-      "DescriptionUpdate": {
-        "properties": {
-          "description": {
-            "type": "string",
-            "minLength": 1,
-            "title": "Description"
-          }
-        },
-        "type": "object",
-        "required": [
-          "description"
-        ],
-        "title": "DescriptionUpdate"
-      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -430,7 +513,7 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
-      "OrderClose": {
+      "OrderComplete": {
         "properties": {
           "cost": {
             "anyOf": [
@@ -443,13 +526,19 @@
               }
             ],
             "title": "Cost"
+          },
+          "odometer_km": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Odometer Km"
           }
         },
         "type": "object",
         "required": [
-          "cost"
+          "cost",
+          "odometer_km"
         ],
-        "title": "OrderClose"
+        "title": "OrderComplete"
       },
       "OrderCreate": {
         "properties": {
@@ -462,6 +551,12 @@
             "type": "string",
             "minLength": 1,
             "title": "Description"
+          },
+          "workshop": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Workshop"
           },
           "opened_on": {
             "anyOf": [
@@ -491,7 +586,8 @@
         "type": "object",
         "required": [
           "vehicle_id",
-          "description"
+          "description",
+          "workshop"
         ],
         "title": "OrderCreate"
       },
@@ -508,6 +604,10 @@
           "description": {
             "type": "string",
             "title": "Description"
+          },
+          "workshop": {
+            "type": "string",
+            "title": "Workshop"
           },
           "status": {
             "type": "string",
@@ -542,6 +642,17 @@
             ],
             "title": "Closed On"
           },
+          "odometer_km": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Odometer Km"
+          },
           "cost": {
             "anyOf": [
               {
@@ -569,10 +680,12 @@
           "id",
           "vehicle_id",
           "description",
+          "workshop",
           "status",
           "opened_on",
           "due_on",
           "closed_on",
+          "odometer_km",
           "cost",
           "created_at",
           "updated_at"
@@ -609,6 +722,27 @@
           "results"
         ],
         "title": "OrderPage"
+      },
+      "OrderUpdate": {
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Description"
+          },
+          "workshop": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Workshop"
+          }
+        },
+        "type": "object",
+        "required": [
+          "description",
+          "workshop"
+        ],
+        "title": "OrderUpdate"
       },
       "ValidationError": {
         "properties": {
