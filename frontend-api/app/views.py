@@ -154,3 +154,17 @@ class Proxy(APIView):
     @extend_schema(responses=OpenApiTypes.OBJECT)
     def delete(self, request, **kwargs):
         return forward(self.service, request)
+
+
+class LoginProxy(Proxy):
+    http_method_names = ["post"]
+
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT, auth=[])
+    def post(self, request, **kwargs):
+        return forward(self.service, request)
+
+
+class CustomerProxy(Proxy):
+    @extend_schema(request=OpenApiTypes.OBJECT, responses=OpenApiTypes.OBJECT, auth=[])
+    def post(self, request, **kwargs):
+        return forward(self.service, request)
