@@ -12,8 +12,11 @@ CREATE TABLE IF NOT EXISTS customers (
     licence_expires_on DATE NOT NULL,
     role TEXT NOT NULL CHECK (role IN ('customer', 'employee')),
     status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'blocked')),
+    password_hash TEXT,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_hash TEXT;
 
 CREATE INDEX IF NOT EXISTS customers_status_idx ON customers (status);

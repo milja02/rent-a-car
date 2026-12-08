@@ -1,4 +1,5 @@
 import logging
+import os
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -6,7 +7,9 @@ from flask import Flask, Response, request
 
 import db
 from eligibility import rent_eligibility
+from tokens import make_token
 from vehicle_client import available_vehicle_count
+from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 1024 * 1024
@@ -14,6 +17,8 @@ logging.basicConfig(level=logging.INFO)
 
 db.init()
 db.migrate()
+if not os.environ.get("JWT_SECRET"):
+    raise SystemExit("environment variable JWT_SECRET is required")
 
 
 def error(code, message):
@@ -58,7 +63,7 @@ def valid_email(email):
     return bool(name) and "." in domain and not domain.startswith(".") and not domain.endswith(".")
 
 
-def check_customer(data):
+def check_customer(data, require_password=False):
     name = text(data, "name")
     email = text(data, "email").lower()
     phone = text(data, "phone")
@@ -74,14 +79,21 @@ def check_customer(data):
         return None, message
     if role not in ("customer", "employee"):
         return None, "role must be customer or employee."
-    return {
+    cleaned = {
         "name": name,
         "email": email,
         "phone": phone,
         "licence_number": number,
         "licence_expires_on": expires,
         "role": role,
-    }, None
+    }
+    if not require_password:
+        return cleaned, None
+    password = str(data.get("password", ""))
+    if len(password) < 6 or len(password) > 100:
+        return None, "password is required and must be 6 to 100 characters."
+    cleaned["password_hash"] = generate_password_hash(password)
+    return cleaned, None
 
 
 def check_licence(number, expires):
@@ -143,12 +155,33 @@ def list_customers():
     return {"count": count, "page": page, "page_size": page_size, "results": items}
 
 
+@app.post("/login")
+def login():
+    data = json_body()
+    if data is None:
+        return error(400, "Request body must be a JSON object.")
+    email = text(data, "email").lower()
+    password = str(data.get("password", ""))
+    if not valid_email(email) or not password:
+        return error(401, "Email or password is wrong.")
+    user, err = call_db(db.find_by_email, email)
+    if err:
+        return err
+    if user is None or not user.get("password_hash"):
+        return error(401, "Email or password is wrong.")
+    if not check_password_hash(user["password_hash"], password):
+        return error(401, "Email or password is wrong.")
+    if user["status"] != "active":
+        return error(401, "Customer is blocked.")
+    return {"token": make_token(user["id"], user["name"])}
+
+
 @app.post("/customers")
 def create_customer():
     data = json_body()
     if data is None:
         return error(400, "Request body must be a JSON object.")
-    cleaned, message = check_customer(data)
+    cleaned, message = check_customer(data, require_password=True)
     if message:
         return error(400, message)
     customer, err = call_db(db.insert, cleaned)

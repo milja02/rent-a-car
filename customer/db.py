@@ -60,15 +60,25 @@ def insert(data):
     return one(
         """
         INSERT INTO customers
-            (name, email, phone, licence_number, licence_expires_on, role)
-        VALUES (%s, %s, %s, %s, %s, %s)
+            (name, email, phone, licence_number, licence_expires_on, role, password_hash)
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
         RETURNING *
         """,
         (
             data["name"], data["email"], data["phone"],
             data["licence_number"], data["licence_expires_on"], data["role"],
+            data["password_hash"],
         ),
     )
+
+
+def find_by_email(email):
+    with pool.connection() as conn:
+        row = conn.execute(
+            "SELECT * FROM customers WHERE email = %s", (email,)
+        ).fetchone()
+        conn.commit()
+    return dict(row) if row else None
 
 
 def update(customer_id, data):
@@ -177,6 +187,7 @@ def removed(sql, args):
 
 def as_json(row):
     data = dict(row)
+    data.pop("password_hash", None)
     data["licence_expires_on"] = data["licence_expires_on"].isoformat()
     data["created_at"] = data["created_at"].isoformat()
     data["updated_at"] = data["updated_at"].isoformat()
