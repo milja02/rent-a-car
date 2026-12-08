@@ -34,3 +34,7 @@ export function get(path) {
 export function post(path, body) {
   return request("POST", path, body);
 }
+
+export function put(path, body) {
+  return request("PUT", path, body);
+}

@@ -21,3 +21,13 @@ export function readName(token) {
     return "";
   }
 }
+
+export function readUserId(token) {
+  if (!token) return "";
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]));
+    return payload.sub || "";
+  } catch {
+    return "";
+  }
+}
