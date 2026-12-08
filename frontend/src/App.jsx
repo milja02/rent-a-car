@@ -32,22 +32,24 @@ export default function App() {
 
   return (
     <main>
-      <h1>Rent a car</h1>
-      {token ? (
-        <AccountPage token={token} onLogout={() => setToken("")} onError={showAccountError} />
-      ) : page === "login" ? (
-        <LoginPage
-          onSuccess={setToken}
-          onRegister={() => setPage("register")}
-          onError={showError}
-        />
-      ) : (
-        <RegisterPage
-          onSuccess={() => setPage("login")}
-          onLogin={() => setPage("login")}
-          onError={showRegisterError}
-        />
-      )}
+      <div className="card">
+        <h1>Rent a car</h1>
+        {token ? (
+          <AccountPage token={token} onLogout={() => setToken("")} onError={showAccountError} />
+        ) : page === "login" ? (
+          <LoginPage
+            onSuccess={setToken}
+            onRegister={() => setPage("register")}
+            onError={showError}
+          />
+        ) : (
+          <RegisterPage
+            onSuccess={() => setPage("login")}
+            onLogin={() => setPage("login")}
+            onError={showRegisterError}
+          />
+        )}
+      </div>
       <Toast message={toast} />
     </main>
   );

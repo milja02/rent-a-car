@@ -16,6 +16,7 @@ const emptyForm = {
 
 export default function RegisterPage({ onSuccess, onLogin, onError }) {
   const [form, setForm] = useState(emptyForm);
+  const [busy, setBusy] = useState(false);
 
   function setField(key, value) {
     setForm({ ...form, [key]: value });
@@ -23,20 +24,23 @@ export default function RegisterPage({ onSuccess, onLogin, onError }) {
 
   async function onSubmit(event) {
     event.preventDefault();
+    setBusy(true);
     try {
       await post("/customers", form);
       onSuccess(form.email);
     } catch (error) {
       onError(error);
+    } finally {
+      setBusy(false);
     }
   }
 
   return (
-    <form onSubmit={onSubmit}>
-      <p>Registracija</p>
+    <form className="form" onSubmit={onSubmit}>
+      <p className="subtitle">Registracija</p>
       <TextField label="Ime" value={form.first_name} onChange={(value) => setField("first_name", value)} />
       <TextField label="Prezime" value={form.last_name} onChange={(value) => setField("last_name", value)} />
-      <TextField label="Email" value={form.email} onChange={(value) => setField("email", value)} />
+      <TextField label="Email" type="email" value={form.email} onChange={(value) => setField("email", value)} />
       <TextField label="Telefon" value={form.phone} onChange={(value) => setField("phone", value)} />
       <TextField label="Broj dozvole" value={form.licence_number} onChange={(value) => setField("licence_number", value)} />
       <DateSelect
@@ -44,16 +48,25 @@ export default function RegisterPage({ onSuccess, onLogin, onError }) {
         value={form.licence_expires_on}
         onChange={(value) => setField("licence_expires_on", value)}
       />
-      <label>
-        Uloga
-        <select value={form.role} onChange={(event) => setField("role", event.target.value)}>
+      <div>
+        <label className="label" htmlFor="role">
+          Uloga
+        </label>
+        <select
+          id="role"
+          className="input"
+          value={form.role}
+          onChange={(event) => setField("role", event.target.value)}
+        >
           <option value="customer">customer</option>
           <option value="employee">employee</option>
         </select>
-      </label>
+      </div>
       <TextField label="Lozinka" type="password" value={form.password} onChange={(value) => setField("password", value)} />
-      <button type="submit">Registruj se</button>
-      <button className="link" type="button" onClick={onLogin}>
+      <button className="btn btn-primary" type="submit" disabled={busy}>
+        Registruj se
+      </button>
+      <button className="btn-link" type="button" onClick={onLogin}>
         Već imam nalog
       </button>
     </form>

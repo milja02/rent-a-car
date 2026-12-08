@@ -48,26 +48,28 @@ export default function DateSelect({ label, onChange }) {
 
   return (
     <fieldset className="date-select">
-      <legend>{label}</legend>
-      <select value={day} onChange={(event) => change(year, month, event.target.value)}>
-        <option value="">Dan</option>
-        {Array.from({ length: dayCount }, (_, index) => {
-          const number = String(index + 1).padStart(2, "0");
-          return <option key={number} value={number}>{index + 1}</option>;
-        })}
-      </select>
-      <select value={month} onChange={(event) => change(year, event.target.value, day)}>
-        <option value="">Mesec</option>
-        {MONTHS.map(([number, name]) => (
-          <option key={number} value={number}>{name}</option>
-        ))}
-      </select>
-      <select value={year} onChange={(event) => change(event.target.value, month, day)}>
-        <option value="">Godina</option>
-        {years().map((item) => (
-          <option key={item} value={item}>{item}</option>
-        ))}
-      </select>
+      <legend className="label">{label}</legend>
+      <div>
+        <select className="input" value={day} onChange={(event) => change(year, month, event.target.value)}>
+          <option value="">Dan</option>
+          {Array.from({ length: dayCount }, (_, index) => {
+            const number = String(index + 1).padStart(2, "0");
+            return <option key={number} value={number}>{index + 1}</option>;
+          })}
+        </select>
+        <select className="input" value={month} onChange={(event) => change(year, event.target.value, day)}>
+          <option value="">Mesec</option>
+          {MONTHS.map(([number, name]) => (
+            <option key={number} value={number}>{name}</option>
+          ))}
+        </select>
+        <select className="input" value={year} onChange={(event) => change(event.target.value, month, day)}>
+          <option value="">Godina</option>
+          {years().map((item) => (
+            <option key={item} value={item}>{item}</option>
+          ))}
+        </select>
+      </div>
     </fieldset>
   );
 }

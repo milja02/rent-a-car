@@ -26,7 +26,9 @@ export default function AccountPage({ token, onLogout, onError }) {
           <li>Otvoreni servisni nalozi: {dashboard.open_maintenance_orders}</li>
         </ul>
       )}
-      <button onClick={logout}>Odjavi se</button>
+      <button className="btn" onClick={logout}>
+        Odjavi se
+      </button>
     </>
   );
 }
