@@ -28,6 +28,7 @@ services:
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       VEHICLE_URL: http://vehicle:8000
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "8001:8000"
     depends_on:
@@ -130,7 +131,7 @@ services:
       - rent-a-car
 
   vehicle-db:
-    image: postgres:17-alpine
+    image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -172,7 +173,7 @@ services:
       - rent-a-car
 
   billing-db:
-    image: postgres:17-alpine
+    image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -214,7 +215,7 @@ services:
       - rent-a-car
 
   maintenance-db:
-    image: postgres:17-alpine
+    image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
