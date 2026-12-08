@@ -1,6 +1,7 @@
 import os
 
 import httpx
+from app.auth import auth_headers
 from fastapi import HTTPException
 
 client = httpx.Client(base_url=os.environ["RENTAL_URL"], timeout=5)
@@ -9,7 +10,9 @@ client = httpx.Client(base_url=os.environ["RENTAL_URL"], timeout=5)
 def has_active_rental(vehicle_id: int) -> bool:
     try:
         response = client.get(
-            "/rentals", params={"vehicle_id": vehicle_id, "status": "active", "page_size": 1}
+            "/rentals",
+            params={"vehicle_id": vehicle_id, "status": "active", "page_size": 1},
+            headers=auth_headers(),
         )
     except httpx.RequestError:
         raise HTTPException(503, "Rental service is unavailable")

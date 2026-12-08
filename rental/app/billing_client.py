@@ -3,6 +3,8 @@ import os
 import httpx
 from fastapi import HTTPException
 
+from app.auth import auth_headers
+
 client = httpx.Client(base_url=os.environ["BILLING_URL"], timeout=3)
 
 
@@ -11,6 +13,7 @@ def create_invoice(rental, late_hours, missing_fuel_liters, damage_amount) -> in
     try:
         response = client.post(
             "/invoices",
+            headers=auth_headers(),
             json={
                 "rental_id": rental.id,
                 "reservation_id": rental.reservation_id,

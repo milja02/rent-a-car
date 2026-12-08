@@ -1,7 +1,9 @@
 import json
 import os
 from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
+
+from tokens import auth_headers
 
 
 def available_vehicle_count():
@@ -11,7 +13,8 @@ def available_vehicle_count():
         return None
     url = base + "/vehicles?status=available&page_size=1"
     try:
-        with urlopen(url, timeout=3) as response:
+        request = Request(url, headers=auth_headers())
+        with urlopen(request, timeout=3) as response:
             body = json.load(response)
             return int(body["count"])
     except (URLError, TimeoutError, ValueError, KeyError, TypeError):

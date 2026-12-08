@@ -10,6 +10,7 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from app.jwt_auth import auth_headers
 from app.serializers import CustomerOverviewSerializer, DashboardSerializer, VehicleOverviewSerializer
 
 client = httpx.Client(timeout=5)
@@ -36,6 +37,7 @@ def forward(service, request):
             headers={
                 "Content-Type": request.content_type or "application/json",
                 "Host": request.get_host(),
+                **auth_headers(),
             },
         )
     except httpx.RequestError:
@@ -51,7 +53,7 @@ def forward(service, request):
 
 def fetch(service, path, params=None):
     try:
-        response = client.get(settings.SERVICE_URLS[service] + path, params=params)
+        response = client.get(settings.SERVICE_URLS[service] + path, params=params, headers=auth_headers())
     except httpx.RequestError:
         raise ServiceError(service)
     if response.status_code == 404:

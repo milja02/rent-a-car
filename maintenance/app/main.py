@@ -4,6 +4,7 @@ from fastapi import Depends, FastAPI, HTTPException, Query
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
+from app.auth import guard
 from app.database import get_db
 from app.models import MaintenanceOrder
 from app.rental_client import has_active_rental
@@ -20,6 +21,7 @@ from app.vehicle_client import set_vehicle_status, update_odometer
 FINISHED = ("done", "cancelled")
 
 app = FastAPI(title="Maintenance API", version="1.0.0")
+guard(app)
 
 
 def get_order(db: Session, order_id: int) -> MaintenanceOrder:

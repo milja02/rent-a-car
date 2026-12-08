@@ -7,7 +7,7 @@ from flask import Flask, Response, request
 
 import db
 from eligibility import rent_eligibility
-from tokens import make_token
+from tokens import TokenError, authorization, check_header, make_token
 from vehicle_client import available_vehicle_count
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -23,6 +23,22 @@ if not os.environ.get("JWT_SECRET"):
 
 def error(code, message):
     return {"detail": message}, code
+
+
+@app.before_request
+def require_token():
+    authorization.set("")
+    if request.path in ("/health", "/openapi.json"):
+        return None
+    if request.path == "/login" and request.method == "POST":
+        return None
+    if request.path == "/customers" and request.method == "POST":
+        return None
+    try:
+        header = check_header(request.headers.get("Authorization", ""))
+    except TokenError as err:
+        return error(401, err.message)
+    authorization.set(header)
 
 
 def call_db(fn, *args):

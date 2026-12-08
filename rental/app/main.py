@@ -6,6 +6,7 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.auth import guard
 from app.billing_client import create_invoice
 from app.database import Base, engine, get_db
 from app.models import Rental
@@ -21,6 +22,7 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="Rental API", version="1.0.0", lifespan=lifespan)
+guard(app)
 
 
 def get_rental(db: Session, rental_id: int) -> Rental:

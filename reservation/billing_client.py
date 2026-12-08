@@ -3,6 +3,8 @@ import os
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
+from auth import auth_headers
+
 
 def quote(category, days):
     """Ask Billing for the price. None means it did not answer. 'missing' means no tariff."""
@@ -13,7 +15,7 @@ def quote(category, days):
     request = Request(
         base + "/quotes",
         data=payload,
-        headers={"Content-Type": "application/json"},
+        headers={"Content-Type": "application/json", **auth_headers()},
         method="POST",
     )
     try:

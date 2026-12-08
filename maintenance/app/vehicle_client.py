@@ -1,6 +1,7 @@
 import os
 
 import httpx
+from app.auth import auth_headers
 from fastapi import HTTPException
 
 client = httpx.Client(base_url=os.environ["VEHICLE_URL"], timeout=5)
@@ -8,7 +9,9 @@ client = httpx.Client(base_url=os.environ["VEHICLE_URL"], timeout=5)
 
 def set_vehicle_status(vehicle_id: int, status: str) -> None:
     try:
-        response = client.post(f"/vehicles/{vehicle_id}/status", json={"status": status})
+        response = client.post(
+            f"/vehicles/{vehicle_id}/status", json={"status": status}, headers=auth_headers()
+        )
     except httpx.RequestError:
         raise HTTPException(503, "Vehicle service is unavailable")
     if response.status_code == 404:
@@ -21,7 +24,11 @@ def set_vehicle_status(vehicle_id: int, status: str) -> None:
 
 def update_odometer(vehicle_id: int, odometer_km: int) -> None:
     try:
-        response = client.put(f"/vehicles/{vehicle_id}/odometer", json={"odometer_km": odometer_km})
+        response = client.put(
+            f"/vehicles/{vehicle_id}/odometer",
+            json={"odometer_km": odometer_km},
+            headers=auth_headers(),
+        )
     except httpx.RequestError:
         raise HTTPException(503, "Vehicle service is unavailable")
     if response.status_code == 400:

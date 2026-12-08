@@ -12,6 +12,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
+    "app.jwt_auth.JwtAuthMiddleware",
 ]
 
 ROOT_URLCONF = "app.urls"

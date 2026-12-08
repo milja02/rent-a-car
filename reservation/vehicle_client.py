@@ -1,7 +1,9 @@
 import json
 import os
 from urllib.error import HTTPError, URLError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
+
+from auth import auth_headers
 
 
 def availability(vehicle_id):
@@ -9,7 +11,8 @@ def availability(vehicle_id):
     if not base:
         return None
     try:
-        with urlopen(f"{base}/vehicles/{vehicle_id}/availability", timeout=3) as response:
+        request = Request(f"{base}/vehicles/{vehicle_id}/availability", headers=auth_headers())
+        with urlopen(request, timeout=3) as response:
             return json.load(response)
     except HTTPError as err:
         if err.code == 404:
