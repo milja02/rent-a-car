@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { post } from "../api/client";
 import TextField from "../components/TextField";
+import DateSelect from "../components/DateSelect";
 
 const emptyForm = {
-  name: "",
+  first_name: "",
+  last_name: "",
   email: "",
   phone: "",
   licence_number: "",
@@ -32,14 +34,14 @@ export default function RegisterPage({ onSuccess, onLogin, onError }) {
   return (
     <form onSubmit={onSubmit}>
       <p>Registracija</p>
-      <TextField label="Ime" value={form.name} onChange={(value) => setField("name", value)} />
+      <TextField label="Ime" value={form.first_name} onChange={(value) => setField("first_name", value)} />
+      <TextField label="Prezime" value={form.last_name} onChange={(value) => setField("last_name", value)} />
       <TextField label="Email" value={form.email} onChange={(value) => setField("email", value)} />
       <TextField label="Telefon" value={form.phone} onChange={(value) => setField("phone", value)} />
       <TextField label="Broj dozvole" value={form.licence_number} onChange={(value) => setField("licence_number", value)} />
-      <TextField
+      <DateSelect
         label="Dozvola važi do"
         value={form.licence_expires_on}
-        placeholder="2028-05-01"
         onChange={(value) => setField("licence_expires_on", value)}
       />
       <label>

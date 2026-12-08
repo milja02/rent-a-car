@@ -51,6 +51,22 @@ button {
   text-decoration: underline;
 }
 
+.date-select {
+  border: 0;
+  margin: 12px 0;
+  padding: 0;
+}
+
+.date-select legend {
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.date-select select {
+  width: 32%;
+  margin-right: 2%;
+}
+
 .toast {
   position: fixed;
   right: 16px;
