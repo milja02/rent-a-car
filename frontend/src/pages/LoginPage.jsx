@@ -26,12 +26,12 @@ export default function LoginPage({ onSuccess, onRegister, onError }) {
     <form className="form" onSubmit={onSubmit}>
       <p className="subtitle">Prijava</p>
       <TextField label="Email" type="email" value={email} onChange={setEmail} />
-      <TextField label="Lozinka" type="password" value={password} onChange={setPassword} />
+      <TextField label="Geslo" type="password" value={password} onChange={setPassword} />
       <button className="btn btn-primary" type="submit" disabled={busy}>
         Prijavi se
       </button>
       <button className="btn-link" type="button" onClick={onRegister}>
-        Nemam nalog
+        Nimam računa
       </button>
     </form>
   );

@@ -39,18 +39,18 @@ export default function RegisterPage({ onSuccess, onLogin, onError }) {
     <form className="form" onSubmit={onSubmit}>
       <p className="subtitle">Registracija</p>
       <TextField label="Ime" value={form.first_name} onChange={(value) => setField("first_name", value)} />
-      <TextField label="Prezime" value={form.last_name} onChange={(value) => setField("last_name", value)} />
+      <TextField label="Priimek" value={form.last_name} onChange={(value) => setField("last_name", value)} />
       <TextField label="Email" type="email" value={form.email} onChange={(value) => setField("email", value)} />
       <TextField label="Telefon" value={form.phone} onChange={(value) => setField("phone", value)} />
-      <TextField label="Broj dozvole" value={form.licence_number} onChange={(value) => setField("licence_number", value)} />
+      <TextField label="Številka vozniškega dovoljenja" value={form.licence_number} onChange={(value) => setField("licence_number", value)} />
       <DateSelect
-        label="Dozvola važi do"
+        label="Dovoljenje velja do"
         value={form.licence_expires_on}
         onChange={(value) => setField("licence_expires_on", value)}
       />
       <div>
         <label className="label" htmlFor="role">
-          Uloga
+          Vloga
         </label>
         <select
           id="role"
@@ -62,12 +62,12 @@ export default function RegisterPage({ onSuccess, onLogin, onError }) {
           <option value="employee">employee</option>
         </select>
       </div>
-      <TextField label="Lozinka" type="password" value={form.password} onChange={(value) => setField("password", value)} />
+      <TextField label="Geslo" type="password" value={form.password} onChange={(value) => setField("password", value)} />
       <button className="btn btn-primary" type="submit" disabled={busy}>
-        Registruj se
+        Registriraj se
       </button>
       <button className="btn-link" type="button" onClick={onLogin}>
-        Već imam nalog
+        Že imam račun
       </button>
     </form>
   );

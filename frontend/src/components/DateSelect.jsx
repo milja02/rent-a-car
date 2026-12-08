@@ -3,16 +3,16 @@ import { useState } from "react";
 const MONTHS = [
   ["01", "januar"],
   ["02", "februar"],
-  ["03", "mart"],
+  ["03", "marec"],
   ["04", "april"],
   ["05", "maj"],
-  ["06", "jun"],
-  ["07", "jul"],
+  ["06", "junij"],
+  ["07", "julij"],
   ["08", "avgust"],
-  ["09", "septembar"],
-  ["10", "oktobar"],
-  ["11", "novembar"],
-  ["12", "decembar"],
+  ["09", "september"],
+  ["10", "oktober"],
+  ["11", "november"],
+  ["12", "december"],
 ];
 
 function years() {
@@ -64,7 +64,7 @@ export default function DateSelect({ label, onChange }) {
           ))}
         </select>
         <select className="input" value={year} onChange={(event) => change(event.target.value, month, day)}>
-          <option value="">Godina</option>
+          <option value="">Leto</option>
           {years().map((item) => (
             <option key={item} value={item}>{item}</option>
           ))}
