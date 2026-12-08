@@ -422,9 +422,10 @@
       },
       "CustomerUpdate": {
         "type": "object",
-        "required": ["name", "email", "phone", "licence_number", "licence_expires_on", "role"],
+        "required": ["first_name", "last_name", "email", "phone", "licence_number", "licence_expires_on", "role"],
         "properties": {
-          "name": { "type": "string", "maxLength": 100 },
+          "first_name": { "type": "string", "maxLength": 50 },
+          "last_name": { "type": "string", "maxLength": 50 },
           "email": { "type": "string", "maxLength": 200 },
           "phone": { "type": "string", "maxLength": 30 },
           "licence_number": { "type": "string", "maxLength": 30 },
@@ -434,9 +435,10 @@
       },
       "CustomerWrite": {
         "type": "object",
-        "required": ["name", "email", "phone", "licence_number", "licence_expires_on", "role", "password"],
+        "required": ["first_name", "last_name", "email", "phone", "licence_number", "licence_expires_on", "role", "password"],
         "properties": {
-          "name": { "type": "string", "maxLength": 100, "example": "Ana Anic" },
+          "first_name": { "type": "string", "maxLength": 50, "example": "Ana" },
+          "last_name": { "type": "string", "maxLength": 50, "example": "Anic" },
           "email": { "type": "string", "maxLength": 200, "example": "ana@example.com" },
           "phone": { "type": "string", "maxLength": 30, "example": "+38160111222" },
           "licence_number": { "type": "string", "maxLength": 30, "example": "BG123456" },
@@ -463,12 +465,14 @@
       "Customer": {
         "type": "object",
         "required": [
-          "id", "name", "email", "phone", "licence_number", "licence_expires_on",
+          "id", "name", "first_name", "last_name", "email", "phone", "licence_number", "licence_expires_on",
           "role", "status", "created_at", "updated_at"
         ],
         "properties": {
           "id": { "type": "integer" },
           "name": { "type": "string" },
+          "first_name": { "type": "string" },
+          "last_name": { "type": "string" },
           "email": { "type": "string" },
           "phone": { "type": "string" },
           "licence_number": { "type": "string" },

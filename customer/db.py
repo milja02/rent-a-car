@@ -60,12 +60,12 @@ def insert(data):
     return one(
         """
         INSERT INTO customers
-            (name, email, phone, licence_number, licence_expires_on, role, password_hash)
-        VALUES (%s, %s, %s, %s, %s, %s, %s)
+            (name, first_name, last_name, email, phone, licence_number, licence_expires_on, role, password_hash)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         RETURNING *
         """,
         (
-            data["name"], data["email"], data["phone"],
+            data["name"], data["first_name"], data["last_name"], data["email"], data["phone"],
             data["licence_number"], data["licence_expires_on"], data["role"],
             data["password_hash"],
         ),
@@ -85,13 +85,13 @@ def update(customer_id, data):
     return one(
         """
         UPDATE customers
-        SET name = %s, email = %s, phone = %s, licence_number = %s,
-            licence_expires_on = %s, role = %s, updated_at = NOW()
+        SET name = %s, first_name = %s, last_name = %s, email = %s, phone = %s,
+            licence_number = %s, licence_expires_on = %s, role = %s, updated_at = NOW()
         WHERE id = %s
         RETURNING *
         """,
         (
-            data["name"], data["email"], data["phone"],
+            data["name"], data["first_name"], data["last_name"], data["email"], data["phone"],
             data["licence_number"], data["licence_expires_on"], data["role"],
             customer_id,
         ),

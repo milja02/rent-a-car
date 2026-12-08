@@ -6,6 +6,8 @@
 CREATE TABLE IF NOT EXISTS customers (
     id SERIAL PRIMARY KEY,
     name TEXT NOT NULL,
+    first_name TEXT,
+    last_name TEXT,
     email TEXT NOT NULL UNIQUE,
     phone TEXT NOT NULL,
     licence_number TEXT NOT NULL UNIQUE,
@@ -18,5 +20,7 @@ CREATE TABLE IF NOT EXISTS customers (
 );
 
 ALTER TABLE customers ADD COLUMN IF NOT EXISTS password_hash TEXT;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS first_name TEXT;
+ALTER TABLE customers ADD COLUMN IF NOT EXISTS last_name TEXT;
 
 CREATE INDEX IF NOT EXISTS customers_status_idx ON customers (status);

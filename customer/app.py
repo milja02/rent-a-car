@@ -64,13 +64,16 @@ def valid_email(email):
 
 
 def check_customer(data, require_password=False):
-    name = text(data, "name")
+    first_name = text(data, "first_name")
+    last_name = text(data, "last_name")
     email = text(data, "email").lower()
     phone = text(data, "phone")
     role = text(data, "role")
     number, expires, message = check_licence(text(data, "licence_number"), text(data, "licence_expires_on"))
-    if not name or len(name) > 100:
-        return None, "name is required and must be at most 100 characters."
+    if not first_name or len(first_name) > 50:
+        return None, "first_name is required and must be at most 50 characters."
+    if not last_name or len(last_name) > 50:
+        return None, "last_name is required and must be at most 50 characters."
     if not valid_email(email) or len(email) > 200:
         return None, "email must contain one @ and a domain, and be at most 200 characters."
     if not phone or len(phone) > 30:
@@ -80,7 +83,9 @@ def check_customer(data, require_password=False):
     if role not in ("customer", "employee"):
         return None, "role must be customer or employee."
     cleaned = {
-        "name": name,
+        "name": f"{first_name} {last_name}",
+        "first_name": first_name,
+        "last_name": last_name,
         "email": email,
         "phone": phone,
         "licence_number": number,
