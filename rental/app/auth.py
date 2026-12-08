@@ -44,7 +44,22 @@ def auth_headers():
 
 
 def guard(app):
+    from fastapi.openapi.utils import get_openapi
     from fastapi.responses import JSONResponse
+
+    def openapi():
+        if app.openapi_schema is None:
+            schema = get_openapi(title=app.title, version=app.version, routes=app.routes)
+            schema.setdefault("components", {})["securitySchemes"] = {
+                "bearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}
+            }
+            schema["security"] = [{"bearerAuth": []}]
+            if "/health" in schema["paths"]:
+                schema["paths"]["/health"]["get"]["security"] = []
+            app.openapi_schema = schema
+        return app.openapi_schema
+
+    app.openapi = openapi
 
     @app.middleware("http")
     async def require_token(request, call_next):

@@ -15,10 +15,12 @@
       "name": "customers"
     }
   ],
+  "security": [{ "bearerAuth": [] }],
   "paths": {
     "/health": {
       "get": {
         "operationId": "health",
+        "security": [],
         "summary": "Service and database are up",
         "responses": {
           "200": {
@@ -49,6 +51,7 @@
     "/openapi.json": {
       "get": {
         "operationId": "openapi",
+        "security": [],
         "summary": "This document",
         "responses": {
           "200": {
@@ -65,6 +68,7 @@
     "/login": {
       "post": {
         "operationId": "login",
+        "security": [],
         "tags": ["customers"],
         "summary": "Login and receive a JWT",
         "requestBody": {
@@ -140,6 +144,7 @@
       },
       "post": {
         "operationId": "createCustomer",
+        "security": [],
         "tags": ["customers"],
         "summary": "Register a customer",
         "requestBody": {
@@ -370,6 +375,9 @@
     }
   },
   "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    },
     "parameters": {
       "CustomerId": {
         "name": "id",

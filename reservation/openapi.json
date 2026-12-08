@@ -7,10 +7,12 @@
   },
   "servers": [{ "url": "http://localhost:8003" }],
   "tags": [{ "name": "reservations" }],
+  "security": [{ "bearerAuth": [] }],
   "paths": {
     "/health": {
       "get": {
         "operationId": "health",
+        "security": [],
         "summary": "Service and database are up",
         "responses": {
           "200": {
@@ -31,6 +33,7 @@
     "/openapi.json": {
       "get": {
         "operationId": "openapi",
+        "security": [],
         "summary": "This document",
         "responses": { "200": { "description": "OpenAPI document" } }
       }
@@ -229,6 +232,9 @@
     }
   },
   "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" }
+    },
     "parameters": {
       "ReservationId": {
         "name": "id",

@@ -57,4 +57,10 @@ SPECTACULAR_SETTINGS = {
     "TITLE": "Vehicle API",
     "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
+    "APPEND_COMPONENTS": {
+        "securitySchemes": {
+            "bearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+        },
+    },
+    "SECURITY": [{"bearerAuth": []}],
 }
