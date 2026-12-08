@@ -7,7 +7,7 @@ export default function CustomersPage({ onError }) {
   const [rows, setRows] = useState(null);
 
   useEffect(() => {
-    get("/customers?page_size=100").then((data) => setRows(data.results)).catch(onError);
+    get("/customers?page_size=100").then((data) => setRows(data.results.filter((row) => row.role === "customer"))).catch(onError);
   }, []);
 
   if (!rows) return <p className="subtitle">Nalaganje...</p>;
@@ -21,7 +21,6 @@ export default function CustomersPage({ onError }) {
           <th>Ime</th>
           <th>Email</th>
           <th>Telefon</th>
-          <th>Vloga</th>
           <th>Status</th>
         </tr>
       </thead>
@@ -32,7 +31,6 @@ export default function CustomersPage({ onError }) {
             <td>{row.name}</td>
             <td>{row.email}</td>
             <td>{text(row.phone)}</td>
-            <td>{row.role}</td>
             <td><Badge status={row.status} /></td>
           </tr>
         ))}
