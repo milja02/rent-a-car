@@ -5,8 +5,9 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      "/login": "http://localhost:8001",
-      "/customers": "http://localhost:8001",
+      "/login": "http://localhost:8000",
+      "/customers": "http://localhost:8000",
+      "/api": "http://localhost:8000",
     },
   },
 });

@@ -22,11 +22,19 @@ export default function App() {
     setTimeout(() => setToast(""), 4000);
   }
 
+  function showAccountError(error) {
+    if (error.status === 401) {
+      showError(error);
+    } else {
+      showRegisterError(error);
+    }
+  }
+
   return (
     <main>
       <h1>Rent a car</h1>
       {token ? (
-        <AccountPage token={token} onLogout={() => setToken("")} />
+        <AccountPage token={token} onLogout={() => setToken("")} onError={showAccountError} />
       ) : page === "login" ? (
         <LoginPage
           onSuccess={setToken}

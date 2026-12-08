@@ -307,7 +307,7 @@ services:
     ports:
       - "5173:80"
     depends_on:
-      customer:
+      frontend-api:
         condition: service_healthy
     networks:
       - rent-a-car

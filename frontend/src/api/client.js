@@ -1,23 +1,36 @@
 import { clearToken, readToken } from "./session";
 
-export async function post(path, body) {
-  const headers = { "Content-Type": "application/json" };
+async function request(method, path, body) {
+  const headers = {};
+  if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+  }
   const token = readToken();
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
   const response = await fetch(path, {
-    method: "POST",
+    method,
     headers,
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
   const data = await response.json().catch(() => ({}));
   if (response.status === 401) {
     clearToken();
-    throw new Error(data.detail || "Token is not valid.");
   }
   if (!response.ok) {
-    throw new Error(data.detail || "Request failed.");
+    const fallback = response.status === 401 ? "Token is not valid." : "Request failed.";
+    const error = new Error(data.detail || fallback);
+    error.status = response.status;
+    throw error;
   }
   return data;
+}
+
+export function get(path) {
+  return request("GET", path);
+}
+
+export function post(path, body) {
+  return request("POST", path, body);
 }
