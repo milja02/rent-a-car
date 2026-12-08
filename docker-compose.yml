@@ -73,6 +73,7 @@ services:
       BILLING_URL: http://billing:8000
       CUSTOMER_URL: http://customer:8000
       VEHICLE_URL: http://vehicle:8000
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "8003:8000"
     depends_on:
@@ -117,6 +118,7 @@ services:
       BILLING_URL: http://billing:8000
       RESERVATION_URL: http://reservation:8000
       VEHICLE_URL: http://vehicle:8000
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "8004:8000"
     depends_on:
@@ -159,6 +161,7 @@ services:
       DB_NAME: vehicle
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "8002:8000"
     depends_on:
@@ -201,6 +204,7 @@ services:
       DB_NAME: billing
       DB_USER: ${POSTGRES_USER}
       DB_PASSWORD: ${POSTGRES_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "8006:8000"
     depends_on:
@@ -244,6 +248,7 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD}
       VEHICLE_URL: http://vehicle:8000
       RENTAL_URL: http://rental:8000
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "8005:8000"
     depends_on:
@@ -272,6 +277,7 @@ services:
       RENTAL_URL: http://rental:8000
       MAINTENANCE_URL: http://maintenance:8000
       BILLING_URL: http://billing:8000
+      JWT_SECRET: ${JWT_SECRET}
     ports:
       - "8000:8000"
     depends_on:
